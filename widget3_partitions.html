@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramanujan – Partition Number Visualiser</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0f1535; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 32px 16px; }
+  .card { background: #1a2550; border-radius: 16px; padding: 32px; max-width: 680px; width: 100%; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
+  h1 { color: #c9a227; font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .subtitle { color: #8899cc; font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+  .slider-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .slider-row label { font-size: 13px; color: #8899bb; white-space: nowrap; }
+  input[type=range] { flex: 1; accent-color: #c9a227; cursor: pointer; }
+  .n-num { font-size: 28px; font-weight: 700; color: #c9a227; min-width: 28px; }
+  .count-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .count-label { font-size: 13px; color: #8899bb; }
+  .count-num { font-size: 28px; font-weight: 700; color: #4a90d9; }
+  .parts-grid { background: #111e40; border: 1px solid #2e3f70; border-radius: 12px; padding: 14px; min-height: 80px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 3px; background: #1a2550; border: 1px solid #2e3f70; border-radius: 20px; padding: 5px 10px; font-size: 12px; color: #8899bb; }
+  .block { display: inline-block; height: 14px; border-radius: 3px; opacity: 0.85; }
+  .footnote { font-size: 12px; color: #4a5a80; margin-top: 14px; line-height: 1.6; }
+  .footnote strong { color: #6aaee8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Partition Number Visualiser</h1>
+  <p class="subtitle">A <em>partition</em> is every way to break a number into smaller parts that add up to it. Ramanujan found a formula to count them — even for enormous numbers!</p>
+
+  <div class="slider-row">
+    <label>Pick a number:</label>
+    <input type="range" min="1" max="10" value="4" id="n-slider" oninput="update()">
+    <span class="n-num" id="n-label">4</span>
+  </div>
+
+  <div class="count-row">
+    <span class="count-label">All partitions of <span id="n-show" style="color:#fff;font-weight:600">4</span>:</span>
+    <span><span class="count-num" id="p-count">5</span> <span class="count-label">ways</span></span>
+  </div>
+
+  <div class="parts-grid" id="parts-display"></div>
+
+  <p class="footnote">For n = 100, there are <strong>190,569,292</strong> partitions. For n = 200, there are over <strong>3.9 trillion</strong>. Ramanujan found a formula to calculate this exactly — without listing every single one!</p>
+</div>
+
+<script>
+const colors = ['#EF9F27','#4a90d9','#3db874','#c06090','#7a7a90','#2ac0a0','#d07040','#8060d0'];
+
+function partitions(n) {
+  const result = [];
+  function helper(n, max, curr) {
+    if (n === 0) { result.push([...curr]); return; }
+    for (let i = Math.min(n, max); i >= 1; i--) {
+      curr.push(i); helper(n - i, i, curr); curr.pop();
+    }
+  }
+  helper(n, n, []);
+  return result;
+}
+
+function update() {
+  const n = +document.getElementById('n-slider').value;
+  document.getElementById('n-label').textContent = n;
+  document.getElementById('n-show').textContent = n;
+  const parts = partitions(n);
+  document.getElementById('p-count').textContent = parts.length;
+  const disp = document.getElementById('parts-display');
+  disp.innerHTML = '';
+  parts.forEach(p => {
+    const pill = document.createElement('div');
+    pill.className = 'pill';
+    const bars = p.map((v, i) => {
+      const w = v * 11 + 4;
+      return `<span class="block" style="width:${w}px;background:${colors[(v-1)%colors.length]}"></span>`;
+    }).join('<span style="font-size:10px;color:#4a5a80;margin:0 1px">+</span>');
+    pill.innerHTML = bars + `<span style="margin-left:5px;font-size:11px;color:#6a7a99">= ${p.join('+')} </span>`;
+    disp.appendChild(pill);
+  });
+}
+update();
+</script>
+</body>
+</html>

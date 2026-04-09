@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramanujan – Life Timeline</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0f1535; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 32px 16px; }
+  .card { background: #1a2550; border-radius: 16px; padding: 32px; max-width: 780px; width: 100%; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
+  h1 { color: #c9a227; font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .subtitle { color: #8899cc; font-size: 14px; margin-bottom: 28px; }
+  .tl-wrap { display: flex; gap: 0; }
+  .tl-spine-col { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; padding-top: 10px; }
+  .tl-spine { flex: 1; width: 2px; background: #2e3f70; border-radius: 1px; }
+  .tl-items { flex: 1; display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; cursor: pointer; border-radius: 10px; padding-left: 8px; padding-right: 8px; transition: background .15s; }
+  .tl-item:hover { background: rgba(201,162,39,0.07); }
+  .tl-dot-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding-top: 2px; }
+  .tl-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #c9a227; background: #c9a227; transition: transform .15s; flex-shrink: 0; }
+  .tl-item:hover .tl-dot { transform: scale(1.3); }
+  .tl-dot.blue { border-color: #4a90d9; background: #4a90d9; }
+  .tl-dot.red  { border-color: #c0503a; background: #c0503a; }
+  .tl-text { flex: 1; }
+  .tl-year { font-size: 15px; font-weight: 600; color: #c9a227; line-height: 1.3; }
+  .tl-year.blue { color: #6aaee8; }
+  .tl-year.red  { color: #e07060; }
+  .tl-desc { font-size: 13px; color: #8899bb; margin-top: 2px; }
+  .detail-panel { background: #111e40; border: 1px solid #2e3f70; border-radius: 12px; padding: 20px; margin-top: 24px; min-height: 110px; transition: opacity .3s; }
+  .detail-panel.hidden { opacity: 0.3; }
+  .d-year { font-size: 18px; font-weight: 700; color: #c9a227; margin-bottom: 8px; }
+  .d-lines { font-size: 14px; color: #aab8dd; line-height: 1.7; }
+  .d-fun { font-size: 13px; color: #6aaee8; margin-top: 10px; font-style: italic; }
+  .hint { font-size: 12px; color: #4a5a80; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Srinivasa Ramanujan — Life Timeline</h1>
+  <p class="subtitle">Click any event to learn more</p>
+  <div class="tl-wrap">
+    <div class="tl-items" id="tl-items"></div>
+  </div>
+  <div class="detail-panel hidden" id="detail-panel">
+    <div class="d-year" id="d-year">–</div>
+    <div class="d-lines" id="d-lines">Select an event above.</div>
+    <div class="d-fun" id="d-fun"></div>
+  </div>
+</div>
+<script>
+const events = [
+  { year:"1887", color:"gold", desc:"Born in Erode, Tamil Nadu",
+    lines:"Born December 22 in Erode, a small town in southern India under British colonial rule. His family were devout Brahmin Hindus.",
+    fun:"Fun fact: He showed mathematical ability before age 5!" },
+  { year:"1903", color:"gold", desc:"Discovers Carr's Synopsis — 5,000 formulas",
+    lines:"At 15 he found a library book containing 5,000+ maths formulas with no explanations — just results. He worked out all the proofs himself.",
+    fun:"Fun fact: This single book changed the entire direction of his life." },
+  { year:"1906–09", color:"gold", desc:"Fails college exams — too obsessed with maths",
+    lines:"He failed his college entrance exams twice because he spent every moment on mathematics and completely ignored every other subject.",
+    fun:"Fun fact: He passed the maths sections with perfect scores both times!" },
+  { year:"1913", color:"gold", desc:"Sends bold letter to Cambridge's G.H. Hardy",
+    lines:"He wrote to a complete stranger at Cambridge University with 120 original theorems and zero proofs. Hardy recognised pure genius immediately.",
+    fun:"Fun fact: It's considered the most famous unsolicited letter in maths history." },
+  { year:"1914–19", color:"blue", desc:"Cambridge — groundbreaking research with Hardy",
+    lines:"Travelled abroad for the first time ever. Published dozens of landmark papers alongside Hardy. Was elected Fellow of the Royal Society aged just 30.",
+    fun:"Fun fact: Hardy rated Ramanujan's mathematical talent 100/100 — himself only 25." },
+  { year:"1920", color:"red", desc:"Died at just 32 — leaving mathematics forever changed",
+    lines:"Returned to India seriously ill (likely tuberculosis). Died April 26, aged 32. Spent his final weeks filling one last notebook on his deathbed.",
+    fun:"Fun fact: That 'lost notebook' still surprises expert mathematicians today." }
+];
+
+const container = document.getElementById('tl-items');
+events.forEach((e, i) => {
+  const item = document.createElement('div');
+  item.className = 'tl-item';
+  item.innerHTML = `
+    <div class="tl-dot-wrap"><div class="tl-dot ${e.color==='blue'?'blue':e.color==='red'?'red':''}"></div></div>
+    <div class="tl-text">
+      <div class="tl-year ${e.color==='blue'?'blue':e.color==='red'?'red':''}">${e.year}</div>
+      <div class="tl-desc">${e.desc}</div>
+    </div>`;
+  item.onclick = () => {
+    document.getElementById('d-year').textContent = e.year;
+    document.getElementById('d-lines').textContent = e.lines;
+    document.getElementById('d-fun').textContent = e.fun;
+    document.getElementById('detail-panel').classList.remove('hidden');
+    document.querySelectorAll('.tl-item').forEach(el => el.style.background = '');
+    item.style.background = 'rgba(201,162,39,0.1)';
+  };
+  container.appendChild(item);
+});
+</script>
+</body>
+</html>

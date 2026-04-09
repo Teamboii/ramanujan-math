@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramanujan – Pi Series Calculator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0f1535; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 32px 16px; }
+  .card { background: #1a2550; border-radius: 16px; padding: 32px; max-width: 680px; width: 100%; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
+  h1 { color: #c9a227; font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .subtitle { color: #8899cc; font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+  .formula-box { background: #111e40; border: 1px solid #2e3f70; border-radius: 10px; padding: 14px 16px; font-family: monospace; font-size: 13px; color: #8899bb; margin-bottom: 20px; line-height: 1.7; }
+  .slider-row { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .slider-row label { font-size: 13px; color: #8899bb; white-space: nowrap; }
+  input[type=range] { flex: 1; accent-color: #c9a227; cursor: pointer; }
+  .terms-num { font-size: 20px; font-weight: 700; color: #c9a227; min-width: 20px; }
+  .pi-section { background: #111e40; border: 1px solid #2e3f70; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .pi-label { font-size: 12px; color: #4a5a80; margin-bottom: 8px; }
+  .pi-value { font-family: monospace; font-size: 22px; font-weight: 600; letter-spacing: 1.5px; line-height: 1.5; word-break: break-all; }
+  .digit-match { color: #dde8ff; }
+  .digit-wrong { color: #e07060; }
+  .pi-true { color: #8899bb; }
+  .correct-box { background: rgba(74,144,217,0.12); border: 1px solid rgba(74,144,217,0.3); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #6aaee8; margin-bottom: 14px; }
+  .correct-box strong { color: #9ac8f0; }
+  .footnote { font-size: 12px; color: #4a5a80; line-height: 1.7; }
+  .footnote strong { color: #6aaee8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Ramanujan's Formula for π</h1>
+  <p class="subtitle">Ramanujan discovered this infinite series in 1914. Each extra term adds approximately 8 correct decimal places of π — making it the most efficient series for computing π ever found.</p>
+
+  <div class="formula-box">
+    1/π = (2√2 / 9801) × Σ [ (4k)! / (k!)⁴ ] × [ (26390k + 1103) / 396<sup style="font-size:10px">4k</sup> ]
+  </div>
+
+  <div class="slider-row">
+    <label>Terms used:</label>
+    <input type="range" min="1" max="6" value="1" id="terms-slider" oninput="computePi()">
+    <span class="terms-num" id="terms-label">1</span>
+  </div>
+
+  <div class="pi-section" style="margin-bottom:10px">
+    <div class="pi-label">Ramanujan's approximation (correct digits in white, wrong in red):</div>
+    <div class="pi-value" id="pi-approx">3.14159265358979</div>
+  </div>
+
+  <div class="pi-section" style="margin-bottom:14px">
+    <div class="pi-label">True value of π:</div>
+    <div class="pi-value pi-true">3.14159265358979323846264338327950288</div>
+  </div>
+
+  <div class="correct-box" id="correct-box">
+    With <strong id="terms-show">1 term</strong>: correct to <strong id="dc-num">–</strong> decimal places
+  </div>
+
+  <p class="footnote">Modern computers use a version of this formula to compute π to <strong>100 trillion digits</strong> — used to test the limits of supercomputers. Every extra term in Ramanujan's series adds ~8 digits. Most other series add only 1 or 2 per term.</p>
+</div>
+
+<script>
+const TRUE_PI = "3.14159265358979323846264338327950288419716939";
+
+function factorial(n) {
+  let r = 1n;
+  for (let i = 2n; i <= BigInt(n); i++) r *= i;
+  return r;
+}
+
+function computePi() {
+  const terms = +document.getElementById('terms-slider').value;
+  document.getElementById('terms-label').textContent = terms;
+  document.getElementById('terms-show').textContent = terms + (terms > 1 ? ' terms' : ' term');
+
+  let sum = 0;
+  for (let k = 0; k < terms; k++) {
+    const num = Number(factorial(4*k)) * (26390*k + 1103);
+    const den = Number(factorial(k)) ** 4 * (396 ** (4*k));
+    sum += num / den;
+  }
+  const piApprox = 9801 / (2 * Math.sqrt(2) * sum);
+  const piStr = piApprox.toPrecision(16);
+
+  // Color digits
+  const trueSeq = TRUE_PI.replace('.','');
+  let out = '', ti = 0, wrong = false;
+  for (let ch of piStr) {
+    if (ch === '.') { out += '<span class="digit-match">.</span>'; continue; }
+    const match = !wrong && ch === TRUE_PI[ti + (ti >= 1 ? 1 : 0)];
+    if (!wrong && ch === trueSeq[ti]) {
+      out += `<span class="digit-match">${ch}</span>`;
+    } else {
+      wrong = true;
+      out += `<span class="digit-wrong">${ch}</span>`;
+    }
+    ti++;
+  }
+  document.getElementById('pi-approx').innerHTML = out;
+
+  // Count correct decimal places
+  const approxDigits = piStr.replace('.','');
+  const trueDigits   = TRUE_PI.replace('.','');
+  let matching = 0;
+  for (let i = 0; i < Math.min(approxDigits.length, trueDigits.length); i++) {
+    if (approxDigits[i] === trueDigits[i]) matching++; else break;
+  }
+  const decimalCorrect = Math.max(0, matching - 1);
+  document.getElementById('dc-num').textContent = decimalCorrect + ' decimal place' + (decimalCorrect !== 1 ? 's' : '');
+}
+computePi();
+</script>
+</body>
+</html>
